@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { AuthProvider } from '@/components/providers/AuthProvider'
+import DevHostBadge from '@/components/dev/DevHostBadge'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ieum-log.shop'),
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <AuthProvider>{children}</AuthProvider>
+        <DevHostBadge />
       </body>
     </html>
   )
