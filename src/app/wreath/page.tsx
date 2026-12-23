@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { WREATH_CATEGORIES } from '@/lib/wreath-orders/types'
+import { getWreathBase } from '@/lib/wreath-url'
 import InquiryLink from '@/components/ui/InquiryLink'
 
 const OG_DESC =
@@ -22,13 +23,13 @@ export const metadata: Metadata = {
     'Ieum',
   ],
   alternates: {
-    canonical: '/wreath',
+    canonical: 'https://flower.ieum-log.shop/',
   },
   openGraph: {
     title: '이음 · 화환 주문',
     description: OG_DESC,
     type: 'website',
-    url: 'https://ieum-log.shop/wreath',
+    url: 'https://flower.ieum-log.shop/',
     siteName: '이음 (Ieum)',
   },
   twitter: {
@@ -43,8 +44,8 @@ const jsonLd = {
   '@graph': [
     {
       '@type': 'WebPage',
-      '@id': 'https://ieum-log.shop/wreath#webpage',
-      url: 'https://ieum-log.shop/wreath',
+      '@id': 'https://flower.ieum-log.shop/#webpage',
+      url: 'https://flower.ieum-log.shop/',
       name: '이음 화환 · 축하화환·근조화환 주문',
       description: OG_DESC,
       inLanguage: 'ko-KR',
@@ -77,7 +78,8 @@ const categories: Category[] = [
   { key: 'bonsai', label: '분재', accent: '#7a9a7a' },
 ]
 
-export default function WreathHomePage() {
+export default async function WreathHomePage() {
+  const base = await getWreathBase()
   return (
     <main className="relative min-h-screen bg-white">
       <script
@@ -136,7 +138,7 @@ export default function WreathHomePage() {
           {categories.map((c) => (
             <Link
               key={c.key}
-              href={`/wreath/order/${c.key}`}
+              href={`${base}/order/${c.key}`}
               className="group relative flex min-h-[140px] flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-neutral-900/30 hover:shadow-lg hover:shadow-neutral-200/60 md:min-h-[160px] md:p-6"
             >
               <span

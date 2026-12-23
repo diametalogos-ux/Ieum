@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { WREATH_CATEGORIES } from '@/lib/wreath-orders/types'
+import { getWreathBase } from '@/lib/wreath-url'
 import WreathOrderForm from '../WreathOrderForm'
 
 type Props = {
@@ -25,13 +26,15 @@ export default async function WreathOrderFormPage({ params }: Props) {
   const meta = WREATH_CATEGORIES[key]
   if (!meta) notFound()
 
+  const base = await getWreathBase()
+
   return (
     <main className="min-h-screen bg-white">
       {/* 헤더 */}
       <header className="border-b border-neutral-100">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between px-5 md:h-18 md:px-8">
           <Link
-            href={`/wreath/order/${key}`}
+            href={`${base}/order/${key}`}
             className="flex items-center gap-2 text-base font-medium text-neutral-700 transition-colors hover:text-neutral-900"
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
@@ -63,7 +66,7 @@ export default async function WreathOrderFormPage({ params }: Props) {
         </div>
 
         <div className="mt-12">
-          <WreathOrderForm categoryKey={key} categoryLabel={meta.label} />
+          <WreathOrderForm categoryKey={key} categoryLabel={meta.label} base={base} />
         </div>
       </div>
     </main>

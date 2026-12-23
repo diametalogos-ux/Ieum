@@ -42,7 +42,7 @@ const services: Service[] = [
     label: 'Wreath',
     ko: '화환 주문',
     tagline: '축하와 위로를 대신 보내다',
-    href: '/wreath',
+    href: 'https://flower.ieum-log.shop/',
     accent: '#b5946a',
     available: true,
   },

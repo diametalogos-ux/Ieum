@@ -9,6 +9,8 @@ import type { WreathCategoryKey } from '@/lib/wreath-orders/types'
 type Props = {
   categoryKey: WreathCategoryKey
   categoryLabel: string
+  /** '' (flower 서브도메인) 또는 '/wreath' (메인 도메인) */
+  base: '' | '/wreath'
 }
 
 type FormState = {
@@ -107,6 +109,7 @@ function validateField(
 export default function WreathOrderForm({
   categoryKey,
   categoryLabel,
+  base,
 }: Props) {
   const now = useMemo(() => new Date(), [])
   const minDate = useMemo(() => toDateInput(now), [now])
@@ -251,7 +254,7 @@ export default function WreathOrderForm({
       }
 
       const { token } = (await res.json()) as { token: string }
-      window.location.href = `/wreath/redirect?token=${encodeURIComponent(
+      window.location.href = `${base}/redirect?token=${encodeURIComponent(
         token
       )}`
     } catch (err) {

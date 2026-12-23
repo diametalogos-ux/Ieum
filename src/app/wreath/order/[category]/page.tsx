@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { WREATH_CATEGORIES } from '@/lib/wreath-orders/types'
 import { getWreathProducts } from '@/lib/wreath-products'
+import { getWreathBase } from '@/lib/wreath-url'
 
 const PHONE_NUMBER = '070-4453-1063'
 
@@ -27,6 +28,8 @@ export default async function WreathPreviewPage({ params }: Props) {
   const meta = WREATH_CATEGORIES[key]
   if (!meta) notFound()
 
+  const base = await getWreathBase()
+  const wreathHome = base || '/'
   const products = getWreathProducts(key)
 
   return (
@@ -35,7 +38,7 @@ export default async function WreathPreviewPage({ params }: Props) {
       <header className="border-b border-neutral-100">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between px-5 md:h-18 md:px-8">
           <Link
-            href="/wreath"
+            href={wreathHome}
             className="flex items-center gap-2 text-base font-medium text-neutral-700 transition-colors hover:text-neutral-900"
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
@@ -166,7 +169,7 @@ export default async function WreathPreviewPage({ params }: Props) {
       >
         <div className="mx-auto w-full max-w-3xl px-5 py-3 md:px-8 md:py-4">
           <Link
-            href={`/wreath/order/${key}/form`}
+            href={`${base}/order/${key}/form`}
             className="flex items-center justify-center gap-2 rounded-2xl bg-neutral-900 py-[18px] text-[17px] font-bold text-white shadow-lg shadow-neutral-900/20 transition-transform hover:-translate-y-0.5 hover:opacity-95 md:text-lg"
           >
             주문서 작성하기
