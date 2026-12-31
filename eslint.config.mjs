@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 2027 새해 인사 미니앱의 base64 자산 (기계생성 데이터 파일)
+    "src/lib/ny27/p*.mjs",
   ]),
 ]);
 
