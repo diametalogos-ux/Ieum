@@ -15,7 +15,7 @@ main{display:grid;grid-template-columns:1.77fr 1fr;align-items:center;gap:4%;pad
 .guest main>section:first-child{display:block;width:100%;margin:0;padding:0}
 .guest figure{margin:0;padding:0;border:0;border-radius:0;background:#000;width:100vw;height:100svh;max-height:100svh;overflow:hidden;box-shadow:none;display:flex;align-items:center;justify-content:center;position:relative}
 .guest #film{display:block;width:min(100vw,calc(100svh*16/9));height:auto;max-width:none;aspect-ratio:16/9;flex:0 0 auto;cursor:default}
-#film.tall{aspect-ratio:9/16}.guest #film.tall{width:min(100vw,calc(100svh*9/16))}
+#film.tall{aspect-ratio:9/16}body:not(.guest) figure.tallfig{width:min(100%,calc(min(66svh,640px)*9/16));margin:0 auto}@media(min-width:831px){body:not(.guest) figure.tallfig{width:min(100%,calc(clamp(380px,100svh - 340px,640px)*9/16))}}.guest #film.tall{width:min(100vw,calc(100svh*9/16))}
 .tallview #after #textout,.tallview #after #from{display:none}.guest.tallview #after:not([hidden]){padding-top:48px}.guest.tallview #after .primary{margin-top:0}
 #recSlot canvas{display:block;height:min(42svh,380px);width:auto;aspect-ratio:9/16;margin:14px auto;border-radius:12px;background:#202920}
 #still.tall{max-height:46svh}
@@ -193,8 +193,8 @@ function showGuest(visible){
  document.body.classList.toggle('guest',visible);$('after').hidden=true;$('salute').hidden=!visible;fit()
 }
 function fit(){
- const v=document.body.classList.contains('guest')&&innerHeight>innerWidth;
- document.body.classList.toggle('tallview',v);if(v===film.classList.contains('tall'))return;
+ const g=document.body.classList.contains('guest'),v=!g||innerHeight>innerWidth;
+ document.body.classList.toggle('tallview',g&&v);film.parentElement.classList.toggle('tallfig',v&&!g);if(v===film.classList.contains('tall'))return;
  film.classList.toggle('tall',v);film.width=v?720:1280;film.height=v?1280:720
 }
 addEventListener('resize',()=>{fit();draw(t)});
