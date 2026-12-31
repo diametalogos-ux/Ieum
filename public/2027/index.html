@@ -155,7 +155,18 @@ function snowfall(c,t,near){
  }
  c.restore()
 }
-const coast=new Image();
+const coast=new Image(),plush=[new Image(),new Image(),new Image(),new Image(),new Image(),new Image()];let plushReady=false;
+// 마지막 인사: 몸은 고정, 화면 오른쪽 팔만 3번 흔듦 (5.55~7.85초, 이후 마지막 자세 유지)
+function drawWave(ctx,body,arm,seconds){
+ const t=Math.min(1,Math.max(0,(seconds-5.55)/2.3));
+ const fade=Math.min(1,t*8,(1-t)*8);
+ const angle=(3+17*Math.sin(t*6*Math.PI))*fade*Math.PI/180;
+ ctx.drawImage(body,0,0,752,1024);
+ ctx.save();ctx.translate(569,484);ctx.rotate(angle);ctx.drawImage(arm,-569,-484,752,1024);ctx.restore();
+}
+async function preparePlush(){
+ try{await Promise.all(plush.map((im,i)=>{im.src='/2027/'+['lamb-idle','lamb-wave','lamb-run-right','lamb-run-left','wave-body','wave-arm'][i]+'.webp';return im.decode()}));plushReady=true}catch{}
+}
 async function prepareCoast(){
  coast.src='/2027/sapporo-27.webp';
  try{await coast.decode()}catch{}
@@ -178,7 +189,7 @@ let a=max(0,cos(s*4+index+u*.02))**18;c.globalAlpha=a;c.translate(-w*.23,-h*.32)
 }
 const closeup=E(.28,2.03)-E(3.14,4.35);
 const z=.29+.71*E(.02,1.64)+1.23*(E(1.14,2.08)-E(3.11,4.33))+.04*closeup*sin(7*s);
-const ground=(V?1147:608)+25*E(0,1.6),foot=ground+(V?58:347)*(E(1.14,2.08)-E(3.11,4.33))+(y-633)*z,px=PX(x);
+const ground=(V?1147:608)+25*E(0,1.6),foot=ground+(V?58:347)*(E(1.14,2.08)-E(3.11,4.33))+(y-633)*z,px=PX(x)+(V&&plushReady?(360-PX(x))*closeup:0);
 const hit=4.23,dt=s-hit;
 shadow(px+30*z,ground,157*z,22*z,.52*min(1,(y-510)/102)*(1-closeup));shadow(px,ground,96*z,11*z,.6*max(0,(y-575)/58)*(1-closeup));
 c.save();if(V){c.translate(360,300+60*closeup);c.scale(1-.235*closeup,1-.235*closeup);c.translate(-360,-300)}else{c.translate(0,106*closeup);c.scale(1-.235*closeup,1-.235*closeup)}
@@ -199,9 +210,21 @@ if(V){const run=1-E(1.35,1.91),lands=[];
    c.globalAlpha=.85*(1-d/.6);c.beginPath();c.arc(X,Y,2+2.2*((i*.53)%1),0,PI*2);c.fill()}}
  c.restore();void run}
 c.save();c.translate(px,foot);c.scale(z,z);
+if(plushReady){
+ // 인형 양(두 포즈 이미지): 얼굴을 후드 구멍에 먼저 그리고 양을 덮음. 동작은 기존 rig의 높이·기울기로 표현
+ const run=1-E(1.35,1.91),hopUp=Math.max(0,633-y)/40,wave=E(3.2,3.36)-E(4.42,4.58)+E(5.74,5.9),stride=Math.sin(s*11)*run,img=plush[wave>.5?1:stride>.3?2:stride<-.3?3:0];
+ const swap=Math.min(Math.abs(s-3.28),Math.abs(s-4.5)),pop=swap<.16?Math.sin((1-swap/.16)*PI)*.05:0;
+ const st=1+.05*hopUp-.04*Math.max(0,1-hopUp*2)*run+pop;
+ c.rotate(roll*1.25+.07*sin(s*11)*run);c.scale(1/Math.sqrt(st),st);
+ const K=.456;c.scale(K,K);c.translate(-375,-995);
+ const fp=pose||{img:image,x:-476,y:115,w:1672,h:941};
+ c.save();c.beginPath();c.rect(235,141,279,328);c.clip();c.translate(374.5,305);c.scale(1.31,1.31);c.drawImage(fp.img,fp.x-fp.w/2,fp.y-fp.h/2,fp.w,fp.h);c.restore();
+ if(s>=5.55)drawWave(c,plush[4],plush[5],s);else c.drawImage(img,0,0,752,1024);
+}else{
 c.drawImage(frames[k],-216,-443);
 c.translate(fx,fy);c.rotate(roll);c.scale(scale*.706,.706);c.rotate(-.16);
-face(c,pose||{img:image,x:-476,y:115,w:1672,h:941});c.restore();
+face(c,pose||{img:image,x:-476,y:115,w:1672,h:941});}
+c.restore();
 function sparkle(X,Y,r){
  c.save();c.translate(X,Y);c.scale(r,r);c.shadowColor='#ffba26';c.shadowBlur=12;c.fillStyle='#fffde0';c.fill(new Path2D('M0 -1.45 Q.06 -.08 1 0 Q.06 .08 0 1.45 Q-.06 .08 -1 0 Q-.06 -.08 0 -1.45'));c.restore()
 }
@@ -422,7 +445,7 @@ function offline(){
  document.querySelector('main').style.display='block';document.querySelector('figure').hidden=true;document.querySelector('.panel').hidden=true;$('loading').hidden=false;$('loading').textContent='지금은 새해 인사를 잠시 쉬고 있어요. 나중에 다시 방문해 주세요.'
 }
 
-const lengths=[431470,330360,433716,22748,23196,23444,23834,23822,23542,23036,23162,22988,23238,23620,23342,22864,22836,22922,23068,23404,23852,23622,23282,22916,22808,23150,23546,23920,23368,23212,23068,23242,23366,23754,23918,23370,22864,22704,22934,22936,23290,23360,23098,23182,23032,23448,23506,23802,23838,23676,23492,23630,23640,23646,23792,23756,23658,23642,23628,23772,23678,23842,23826,23958,23920,23912,24012,23878,23856,23774,23622,23720,23670,23454,23624,23524,23652,23776,23886,23908,23924,24132,23946,23744,23752,23660,23306,23442,23782,23468,23694,23548,23536,23520,23558,23652,23802,23638,23812,24032,24152,24186,24206,24258,24066,23934,23884,23854,23606,23504,23636,23636,23500,23648,23486,23428,23246,23320,23338,23526,23462,23360,23496,23674,23780,23842,23842,23726,23688,23636,23524,23504,23462,23534,23414,23512,23630,23676,23768,24038,23910,24070,24058,23824,23490,23540,23508,23788,23800,24032,24322,24242,24212,24012,24158,24080,24026,24008,24254,24224,24374,24258,24440,24548,24368,24212,23988,23990,24026,23982,24050,23944,24082,24040,24334,24346,24304,24214,24098,24290,24004,24164,23980,24000,24162,24120,24220,24224,24392,24390,24188,24094,24110,24124,24130,24148];let ready=false;materials().then(sources=>Promise.all([image,bg,digits,...frames].map((im,i)=>{im.src=sources[i];return im.decode()}))).then(async()=>{await Promise.race([prepareCoast(),new Promise(resolve=>setTimeout(resolve,1500))]);ready=true;$("finish").disabled=$("upload").disabled=$("play").disabled=$("seek").disabled=false;boot()}).catch(offline);
+const lengths=[431470,330360,433716,22748,23196,23444,23834,23822,23542,23036,23162,22988,23238,23620,23342,22864,22836,22922,23068,23404,23852,23622,23282,22916,22808,23150,23546,23920,23368,23212,23068,23242,23366,23754,23918,23370,22864,22704,22934,22936,23290,23360,23098,23182,23032,23448,23506,23802,23838,23676,23492,23630,23640,23646,23792,23756,23658,23642,23628,23772,23678,23842,23826,23958,23920,23912,24012,23878,23856,23774,23622,23720,23670,23454,23624,23524,23652,23776,23886,23908,23924,24132,23946,23744,23752,23660,23306,23442,23782,23468,23694,23548,23536,23520,23558,23652,23802,23638,23812,24032,24152,24186,24206,24258,24066,23934,23884,23854,23606,23504,23636,23636,23500,23648,23486,23428,23246,23320,23338,23526,23462,23360,23496,23674,23780,23842,23842,23726,23688,23636,23524,23504,23462,23534,23414,23512,23630,23676,23768,24038,23910,24070,24058,23824,23490,23540,23508,23788,23800,24032,24322,24242,24212,24012,24158,24080,24026,24008,24254,24224,24374,24258,24440,24548,24368,24212,23988,23990,24026,23982,24050,23944,24082,24040,24334,24346,24304,24214,24098,24290,24004,24164,23980,24000,24162,24120,24220,24224,24392,24390,24188,24094,24110,24124,24130,24148];let ready=false;materials().then(sources=>Promise.all([image,bg,digits,...frames].map((im,i)=>{im.src=sources[i];return im.decode()}))).then(async()=>{await Promise.race([Promise.all([prepareCoast(),preparePlush()]),new Promise(resolve=>setTimeout(resolve,2500))]);ready=true;$("finish").disabled=$("upload").disabled=$("play").disabled=$("seek").disabled=false;boot()}).catch(offline);
 $('upload').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';const img=new Image(),u=URL.createObjectURL(file);try{img.src=u;await img.decode();const k=Math.max(216/img.width,248/img.height);crop({img,x:0,y:0,w:img.width*k,h:img.height*k,zoom:1})}catch{modal('사진을 열 수 없어요','<p>JPG, PNG 또는 WebP 사진을 선택해 주세요.</p>')}finally{URL.revokeObjectURL(u)}};
 $('edit').onclick=e=>{e.preventDefault();crop({...pose})};
