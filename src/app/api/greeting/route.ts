@@ -34,7 +34,12 @@ const prefix = 'ny27:guard:v1:'
 const matches = (a: Buffer, b: Buffer) =>
   a.length === b.length && timingSafeEqual(a, b)
 const secret = process.env.NY_OWNER_SECRET || ''
-const allowed = ['https://ieum-log.shop', 'https://www.ieum-log.shop']
+const allowed = [
+  'https://ieum-log.shop',
+  'https://www.ieum-log.shop',
+  // 로컬 개발 시에만 추가 — 프로덕션 번들에는 들어가지 않음
+  ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3000'] : []),
+]
 
 const baseHeaders = {
   'Cache-Control': 'private, no-store',
