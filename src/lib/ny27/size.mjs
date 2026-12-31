@@ -1,1 +1,1 @@
-export const size=5773650
+export const size=1195546
