@@ -133,14 +133,40 @@ $('coffee').onclick=()=>{
  modal('☕ 커피 한 잔 보내기','<p>덕분에 한 번이라도 웃으셨다면<br>원하시는 만큼 자유롭게 응원해 주세요!</p><a id="openPay" target="_blank" rel="noopener noreferrer" style="display:block;width:168px;margin:22px auto 12px"><img width="168" height="48" style="display:block" src="/2027/btn_send_small.png" alt="카카오페이 송금"></a><button class="plain" id="noThanks">닫기</button>');
  $('openPay').href=supportURL;$('noThanks').onclick=()=>box.close()
 };
-function face(c,p){c.save();c.beginPath();c.ellipse(0,0,108,124,.16,0,Math.PI*2);c.clip();c.drawImage(p.img,p.x-p.w/2,p.y-p.h/2,p.w,p.h);c.lineWidth=9;c.strokeStyle='#46200c32';c.stroke();c.restore()}
+function face(c,p){c.save();c.beginPath();c.ellipse(0,0,108,124,.16,0,Math.PI*2);c.clip();c.drawImage(p.img,p.x-p.w/2,p.y-p.h/2,p.w,p.h);
+ c.save();c.rotate(.16);c.scale(1,124/108);const g=c.createRadialGradient(0,10,58,0,0,110);g.addColorStop(0,'rgba(40,24,14,0)');g.addColorStop(.62,'rgba(40,24,14,0)');g.addColorStop(1,'rgba(40,24,14,.42)');c.fillStyle=g;c.fillRect(-120,-120,240,240);c.restore();
+ c.restore();
+ c.save();c.rotate(.16);
+ for(let i=0;i<72;i++){const a=i*Math.PI*2/72+.05*Math.sin(i*7.3),q=.5+.5*Math.sin(i*12.9),r=6+4*q,X=Math.cos(a)*(108+2*q),Y=Math.sin(a)*(124+2*q);
+  const g=c.createRadialGradient(X-r*.35,Y-r*.4,r*.1,X,Y,r);g.addColorStop(0,'#fbf4e8');g.addColorStop(.7,'#eadfcb');g.addColorStop(1,'rgba(214,200,178,0)');
+  c.fillStyle=g;c.beginPath();c.arc(X,Y,r,0,Math.PI*2);c.fill()}
+ c.restore()}
+function snowfall(c,t,near){
+ c.save();c.fillStyle='#fff';
+ const count=near?32:112;
+ for(let i=1;i<=count;i++){
+  const seed=i*(near?79:37),q=(Math.sin(seed)*10000%1+1)%1;
+  const y=((i*433.7+t*(near?98:45)*(1+q))%1320)-20;
+  const x=((seed*113.3+25*Math.sin(t*.96+i)+t*14)%760)-20;
+  const r=near?2+q*3:.65+q*1.7;
+  c.globalAlpha=(near?.28:.6)*(.75+.25*Math.cos(i+t*2));
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+ }
+ c.restore()
+}
+const coast=new Image();
+async function prepareCoast(){
+ coast.src='/2027/sapporo-27.webp';
+ try{await coast.decode()}catch{}
+}
 function scene(s,c){
 const k=Math.round(s*24),[x,y,fx,fy,roll,scale,hx,hy]=rig[k],sx=x+hx,sy=y+hy;
 const {sin,cos,max,min,PI}=Math,E=(a,b)=>{let f=min(1,max(0,(s-a)/(b-a)));return f*f*(3-2*f)};
 // V: 세로(720x1280) 구도. 풍선은 위쪽 하늘(BX/BY), 풍선 줄은 아래 풀밭(GY), 양은 가운데 아래(PX)
 const V=c.canvas.height>c.canvas.width,bk=V?.82:1,BX=X=>V?(X-425)*bk+360:X,BY=Y=>V?(Y-196)*bk+300:Y,GY=Y=>V?1172+(Y-629)*bk:Y,PX=X=>V?360+(X-990)*.6:X;
-if(V)c.drawImage(bg,-109,0,2274,1280);else c.drawImage(bg,0,0,1280,720);
-function shadow(x,y,w,h,opacity){c.save();c.translate(x,y);c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(38,20,8,'+opacity+')');g.addColorStop(1,'rgba(38,20,8,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
+if(V&&coast.complete&&coast.naturalWidth)c.drawImage(coast,0,0,720,1280);else if(V)c.drawImage(bg,-109,0,2274,1280);else c.drawImage(bg,0,0,1280,720);
+if(V)snowfall(c,s,false);
+function shadow(x,y,w,h,opacity){c.save();c.translate(x,y);c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(24,49,89,'+opacity+')');g.addColorStop(1,'rgba(24,49,89,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
 
 function balloon(index,u,v,angle,w,h,bx,by,slack){
 u=BX(u);v=BY(v);w*=bk;h*=bk;bx=BX(bx);by=GY(by);slack*=bk;
@@ -163,6 +189,14 @@ if(dt>=0){
 const pop=1-Math.exp(-10*dt)*cos(15*dt);
 balloon(3,719+8*sin(4*s),196+8*sin(s*5)+44*(1-pop),-.24*Math.exp(-4*dt)+.045*cos(s*4),213*pop,290*pop,749,628,-16+15*sin(4*s))}
 c.restore();
+if(V){const run=1-E(1.35,1.91),lands=[];
+ for(let n=0;n<40;n++){const T=(PI/2+n*PI)/11;if(T>s)break;if(s-T<.6&&(1-min(1,max(0,(T-1.35)/.56)))>.3)lands.push([T,n%2?1:-1])}
+ if(s>5.03&&s<5.63)lands.push([5.03,-1],[5.03,1]);
+ c.save();c.fillStyle='#fff';
+ for(const [T,j] of lands){const d=s-T,ox=px+j*30*z,oy=ground+4;
+  for(let i=0;i<14;i++){const a=PI*(1.08+.84*((i*.618+T*3)%1)),v=60+70*((i*.37+T)%1),X=ox+cos(a)*v*d*(1+.3*j*sin(i)),Y=oy+sin(a)*v*d*.9+260*d*d;
+   c.globalAlpha=.85*(1-d/.6);c.beginPath();c.arc(X,Y,2+2.2*((i*.53)%1),0,PI*2);c.fill()}}
+ c.restore();void run}
 c.save();c.translate(px,foot);c.scale(z,z);
 c.drawImage(frames[k],-216,-443);
 c.translate(fx,fy);c.rotate(roll);c.scale(scale*.706,.706);c.rotate(-.16);
@@ -224,8 +258,8 @@ function printGreeting(c,s,msg,name){
  c.globalAlpha=ease;
  if(V){
  const h=lines.length*1.22*n+(name?62:0),top=600-h/2,band=c.createLinearGradient(0,top-150,0,top+h+150);
- band.addColorStop(0,'rgba(9,18,21,0)');band.addColorStop(.3,'rgba(9,18,21,.46)');band.addColorStop(.7,'rgba(9,18,21,.46)');band.addColorStop(1,'rgba(9,18,21,0)');c.fillStyle=band;c.fillRect(0,top-150,720,h+300);
- c.translate(360,(1-ease)*17);c.textAlign='center';c.fillStyle='#fffefa';c.shadowColor='#17201d66';c.shadowBlur=9;c.shadowOffsetY=3;
+ band.addColorStop(0,'rgba(9,18,21,0)');band.addColorStop(.3,'rgba(12,34,68,.41)');band.addColorStop(.7,'rgba(12,34,68,.41)');band.addColorStop(1,'rgba(9,18,21,0)');c.fillStyle=band;c.fillRect(0,top-150,720,h+300);
+ c.translate(360,(1-ease)*17);c.textAlign='center';c.fillStyle='#fffefa';c.shadowColor='#002431ce';c.shadowBlur=8;c.shadowOffsetY=3;
  font(n);lines.forEach((line,i)=>c.fillText(line,0,top+n*(1.22*i+.95),maxW));
  if(name){
  const by=top+lines.length*1.22*n+46;c.globalAlpha=Math.min(1,Math.max(0,(s-5.55)*2.7));
@@ -246,7 +280,7 @@ function printGreeting(c,s,msg,name){
  }
  c.restore()
 }
-function draw(s,c=ctx){if(!ready||waiting)return;scene(s,c);const msg=$('msg').value.trim().replace(/\s+/g,' ')||greetings[0],name=$('who').value.trim();
+function draw(s,c=ctx){if(!ready||waiting)return;scene(s,c);if(c.canvas.height>c.canvas.width)snowfall(c,s,true);const msg=$('msg').value.trim().replace(/\s+/g,' ')||greetings[0],name=$('who').value.trim();
 printGreeting(c,s,msg,name);
 if(!clean){c.save();c.font='bold 20px sans-serif';c.fillStyle='#ffffffd9';c.shadowColor='#333';c.shadowBlur=4;c.textAlign='right';c.fillText(brand,c.canvas.width-28,c.canvas.height-26);c.restore()}
 if(c===ctx){$('seek').value=s;$('stamp').textContent='0:0'+Math.floor(s)}
@@ -370,9 +404,9 @@ function made(){if(!observed){observed=true;hit('make').catch(()=>{})}}
 async function materials(){
  const check=await hit('visit');if(!check.ok)throw Error()
  const config=await check.json();supportURL=/^https:\/\/link\.kakaopay\.com\/__\/[a-zA-Z0-9_-]+$/.test(config.support)?config.support:'';$('coffee').hidden=!supportURL;
- const images=[],cache=await (async()=>{try{return await caches.open('ny27-asset-heart2')}catch{return null}})();
+ const images=[],cache=await (async()=>{try{return await caches.open('ny27-asset-lamb1fba90ab2f')}catch{return null}})();
  for(let i=0;i<3;i++){
- const path=endpoint+'part&id='+i+'&v=heart2';
+ const path=endpoint+'part&id='+i+'&v=lamb1fba90ab2f';
  let r=await cache?.match(path).catch(()=>null);
  if(!r){r=await fetch(path);if(!r.ok)throw Error();if(cache)await cache.put(path,r.clone()).catch(()=>{})}
  const bytes=new Uint8Array(await r.arrayBuffer());
@@ -387,7 +421,7 @@ function offline(){
  document.querySelector('main').style.display='block';document.querySelector('figure').hidden=true;document.querySelector('.panel').hidden=true;$('loading').hidden=false;$('loading').textContent='지금은 새해 인사를 잠시 쉬고 있어요. 나중에 다시 방문해 주세요.'
 }
 
-const lengths=[431470,330360,433716,20562,21064,21090,21696,21434,21380,21050,20674,20782,20946,20788,20652,20466,20738,20544,20806,21370,21306,21334,21028,20890,21012,21314,21432,21510,21398,21180,20940,21124,20896,21398,21406,21060,20798,20546,20756,20680,20936,21128,21210,20884,20754,21018,21148,21008,21100,20570,20764,20442,20370,20386,20386,20464,20586,20538,20738,20702,20736,20804,20598,20670,20734,20486,20514,20850,20400,20202,20136,20048,20458,20212,20128,20424,20278,20306,20858,20732,20782,20822,20814,20906,20764,20752,20522,20530,20480,20688,20556,20532,20716,20698,20382,20246,20574,20426,20840,20954,20996,20832,20560,21020,20822,20392,20596,20458,20638,20648,20362,20686,20472,20954,21168,21232,21402,21080,21188,20956,20938,20908,21198,21150,21210,20944,21062,20892,20912,21020,20798,20952,20876,20884,21142,21152,21024,21354,21126,31836,31876,31628,31642,31244,31288,31234,31066,31038,31468,31596,32042,31796,31910,32050,31796,31298,31762,31656,31796,31554,31744,32376,31976,32260,31938,31900,31668,31650,31552,31494,31432,31776,32096,31856,32306,32298,32652,32434,32228,31842,31900,31530,31652,31606,31966,31842,31640,31536,32096,32028,32124,31862,31798,32032,31572,31418];let ready=false;materials().then(sources=>Promise.all([image,bg,digits,...frames].map((im,i)=>{im.src=sources[i];return im.decode()}))).then(()=>{ready=true;$("finish").disabled=$("upload").disabled=$("play").disabled=$("seek").disabled=false;boot()}).catch(offline);
+const lengths=[431470,330360,433716,24392,24478,25180,25870,25546,25224,24450,24796,24748,24838,24916,24842,24340,23992,24282,24648,25130,25516,25218,25068,24588,24710,24574,24886,25516,24962,24710,24706,24418,24636,25158,25516,24914,24736,24296,24430,24632,24526,24872,24224,24478,24474,24246,24566,24598,24422,24304,24394,24462,24404,24316,24224,24408,24470,24476,24594,24328,24574,24728,24630,24774,24756,24640,24678,24706,24506,24390,24080,24086,24152,24114,24376,24368,24554,24260,24650,24950,24856,24878,24960,24908,24748,24702,24396,24366,24282,24344,24350,24270,24208,24256,24340,24674,24720,24596,24886,25044,25072,25128,24786,25148,25064,24830,24886,24828,24622,24806,24382,24632,24798,25032,25206,25078,25222,25324,25112,25078,24988,24864,25184,25216,25620,25034,25014,25060,25374,25264,24746,25194,24736,24766,25022,24888,24878,25212,25452,25198,25552,25640,25782,25572,25118,25088,25088,25094,25244,25456,25596,25736,25970,25798,26026,26024,25938,25978,26076,26006,26108,25986,26146,26088,26190,26140,25910,25934,25984,25840,26080,26082,26116,26092,26258,26388,26260,26262,26106,26102,25818,26030,25884,25942,25862,25888,25738,26256,26080,26198,25772,25944,25974,26054,25994,26000];let ready=false;materials().then(sources=>Promise.all([image,bg,digits,...frames].map((im,i)=>{im.src=sources[i];return im.decode()}))).then(async()=>{await Promise.race([prepareCoast(),new Promise(resolve=>setTimeout(resolve,1500))]);ready=true;$("finish").disabled=$("upload").disabled=$("play").disabled=$("seek").disabled=false;boot()}).catch(offline);
 $('upload').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';const img=new Image(),u=URL.createObjectURL(file);try{img.src=u;await img.decode();const k=Math.max(216/img.width,248/img.height);crop({img,x:0,y:0,w:img.width*k,h:img.height*k,zoom:1})}catch{modal('사진을 열 수 없어요','<p>JPG, PNG 또는 WebP 사진을 선택해 주세요.</p>')}finally{URL.revokeObjectURL(u)}};
 $('edit').onclick=e=>{e.preventDefault();crop({...pose})};
@@ -402,12 +436,25 @@ $('apply').onclick=()=>apply(p);$('remove').onclick=()=>apply(null)
 }
 function download(href,name){let a=document.createElement('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove()}
 function result(){
-modal('새해 인사가 완성됐어요!','<img id="still" alt="완성된 카드"><button class="kakao" id="sendLink">카톡으로 인사 링크 보내기</button><button id="save">영상 저장하기</button><button id="send">영상 파일 공유하기</button><button id="png">이미지 저장하기</button><button class="light" id="reward">'+(clean?'워터마크 다시 넣기':'워터마크 제거 체험 · 광고 미연결')+'</button><button class="plain" id="support" hidden>☕ 커피 한 잔 보내기</button>');
-draw(8,tctx);const poster=tall.toDataURL();$('still').src=poster;$('still').classList.add('tall');$('png').onclick=()=>download(poster,'2027.png');$('support').hidden=!supportURL;$('support').onclick=()=>$('coffee').click();
-$('reward').onclick=()=>{clean=!clean;clip=null;draw(8);result();note.textContent='체험 모드예요. 광고는 재생되지 않아요.'};
-$('sendLink').onclick=openSharing;$('save').onclick=()=>clip?download(url,clip.name):render(false);
-$('send').onclick=async()=>{if(!clip)return render(true);if(navigator.canShare?.({files:[clip]})){try{await navigator.share({files:[clip]});return}catch(e){if(e.name==='AbortError')return}}note.textContent='이 브라우저에서는 파일 공유가 어려워요. 영상을 저장한 뒤 카톡에 첨부해 주세요.'};
-if(clip&&clip.type.includes('webm'))note.textContent='이 기기에서는 WebM으로 저장돼요.'
+modal('새해 인사가 완성됐어요!','<img id="still" alt="완성된 카드"><button class="kakao" id="sendLink">카톡으로 인사 링크 보내기</button><p class="hint">보낸 링크는 7일 동안 열어볼 수 있어요.</p>');
+draw(8,tctx);$('still').src=tall.toDataURL();$('still').classList.add('tall');
+$('sendLink').onclick=e=>sendLink(e.currentTarget);
+}
+// 한 번 누르면 링크 발급 → 바로 공유 창(카카오톡 선택). 발급이 오래 걸려 공유 창이 막히면 한 번 더 누르게 안내
+async function sendLink(btn){
+ if(local){note.textContent='미리보기용 파일에서는 공유 링크를 발급하지 않아요.';return}
+ const label='카톡으로 인사 링크 보내기';
+ try{const data=payload();if(data!==lastPayload||!lastLink){
+ btn.disabled=true;btn.textContent='링크를 만드는 중…';
+ const r=await fetch('/api/greeting',{method:'POST',headers:{'Content-Type':'application/json'},body:data});if(!r.ok)throw Error();
+ const {id}=await r.json();if(!/^[0-9a-f]{32}$/.test(id))throw Error();
+ lastLink='https://ieum-log.shop/2027/?card='+id;lastPayload=data}
+ }catch{btn.disabled=false;btn.textContent=label;note.textContent='링크를 만들지 못했어요. 잠시 후 다시 눌러 주세요.';return}
+ btn.disabled=false;btn.textContent=label;note.textContent='';
+ if(navigator.share){try{await navigator.share({text:'새해 인사가 도착했어요! 🐑',url:lastLink});return}catch(e){
+ if(e.name==='AbortError')return;
+ if(e.name==='NotAllowedError'){btn.textContent='눌러서 카톡으로 보내기';note.textContent='링크가 준비됐어요. 버튼을 한 번 더 눌러 주세요.';return}}}
+ try{await navigator.clipboard.writeText(lastLink);note.textContent='링크를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.'}catch{note.textContent=lastLink}
 }
 $('finish').onclick=()=>{made();stop();clip=null;draw(t=8);result()};
 box.oncancel=e=>{if(recording)e.preventDefault()};
