@@ -19,6 +19,7 @@ main{display:grid;grid-template-columns:1.77fr 1fr;align-items:center;gap:4%;pad
 .tallview #after #textout,.tallview #after #from{display:none}.guest.tallview #after:not([hidden]){padding-top:48px}.guest.tallview #after .primary{margin-top:0}
 #recSlot canvas{display:block;height:min(42svh,380px);width:auto;aspect-ratio:9/16;margin:14px auto;border-radius:12px;background:#202920}
 #still.tall{max-height:46svh}
+.tipSmall{display:block;width:auto!important;margin:14px auto 0!important;font-size:13px!important;font-weight:500;color:#8a7a62!important;text-decoration:underline;text-underline-offset:3px;min-height:0!important}
 #soundOn{display:none}
 .guest #soundOn{display:flex;position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:6;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;font-size:19px;background:rgba(0,0,0,.38);color:#fff}
 
@@ -404,9 +405,9 @@ function made(){if(!observed){observed=true;hit('make').catch(()=>{})}}
 async function materials(){
  const check=await hit('visit');if(!check.ok)throw Error()
  const config=await check.json();supportURL=/^https:\/\/link\.kakaopay\.com\/__\/[a-zA-Z0-9_-]+$/.test(config.support)?config.support:'';$('coffee').hidden=!supportURL;
- const images=[],cache=await (async()=>{try{return await caches.open('ny27-asset-lamb1fba90ab2f')}catch{return null}})();
+ const images=[],cache=await (async()=>{try{return await caches.open('ny27-asset-lamb75de002011')}catch{return null}})();
  for(let i=0;i<3;i++){
- const path=endpoint+'part&id='+i+'&v=lamb1fba90ab2f';
+ const path=endpoint+'part&id='+i+'&v=lamb75de002011';
  let r=await cache?.match(path).catch(()=>null);
  if(!r){r=await fetch(path);if(!r.ok)throw Error();if(cache)await cache.put(path,r.clone()).catch(()=>{})}
  const bytes=new Uint8Array(await r.arrayBuffer());
@@ -421,7 +422,7 @@ function offline(){
  document.querySelector('main').style.display='block';document.querySelector('figure').hidden=true;document.querySelector('.panel').hidden=true;$('loading').hidden=false;$('loading').textContent='지금은 새해 인사를 잠시 쉬고 있어요. 나중에 다시 방문해 주세요.'
 }
 
-const lengths=[431470,330360,433716,24392,24478,25180,25870,25546,25224,24450,24796,24748,24838,24916,24842,24340,23992,24282,24648,25130,25516,25218,25068,24588,24710,24574,24886,25516,24962,24710,24706,24418,24636,25158,25516,24914,24736,24296,24430,24632,24526,24872,24224,24478,24474,24246,24566,24598,24422,24304,24394,24462,24404,24316,24224,24408,24470,24476,24594,24328,24574,24728,24630,24774,24756,24640,24678,24706,24506,24390,24080,24086,24152,24114,24376,24368,24554,24260,24650,24950,24856,24878,24960,24908,24748,24702,24396,24366,24282,24344,24350,24270,24208,24256,24340,24674,24720,24596,24886,25044,25072,25128,24786,25148,25064,24830,24886,24828,24622,24806,24382,24632,24798,25032,25206,25078,25222,25324,25112,25078,24988,24864,25184,25216,25620,25034,25014,25060,25374,25264,24746,25194,24736,24766,25022,24888,24878,25212,25452,25198,25552,25640,25782,25572,25118,25088,25088,25094,25244,25456,25596,25736,25970,25798,26026,26024,25938,25978,26076,26006,26108,25986,26146,26088,26190,26140,25910,25934,25984,25840,26080,26082,26116,26092,26258,26388,26260,26262,26106,26102,25818,26030,25884,25942,25862,25888,25738,26256,26080,26198,25772,25944,25974,26054,25994,26000];let ready=false;materials().then(sources=>Promise.all([image,bg,digits,...frames].map((im,i)=>{im.src=sources[i];return im.decode()}))).then(async()=>{await Promise.race([prepareCoast(),new Promise(resolve=>setTimeout(resolve,1500))]);ready=true;$("finish").disabled=$("upload").disabled=$("play").disabled=$("seek").disabled=false;boot()}).catch(offline);
+const lengths=[431470,330360,433716,22748,23196,23444,23834,23822,23542,23036,23162,22988,23238,23620,23342,22864,22836,22922,23068,23404,23852,23622,23282,22916,22808,23150,23546,23920,23368,23212,23068,23242,23366,23754,23918,23370,22864,22704,22934,22936,23290,23360,23098,23182,23032,23448,23506,23802,23838,23676,23492,23630,23640,23646,23792,23756,23658,23642,23628,23772,23678,23842,23826,23958,23920,23912,24012,23878,23856,23774,23622,23720,23670,23454,23624,23524,23652,23776,23886,23908,23924,24132,23946,23744,23752,23660,23306,23442,23782,23468,23694,23548,23536,23520,23558,23652,23802,23638,23812,24032,24152,24186,24206,24258,24066,23934,23884,23854,23606,23504,23636,23636,23500,23648,23486,23428,23246,23320,23338,23526,23462,23360,23496,23674,23780,23842,23842,23726,23688,23636,23524,23504,23462,23534,23414,23512,23630,23676,23768,24038,23910,24070,24058,23824,23490,23540,23508,23788,23800,24032,24322,24242,24212,24012,24158,24080,24026,24008,24254,24224,24374,24258,24440,24548,24368,24212,23988,23990,24026,23982,24050,23944,24082,24040,24334,24346,24304,24214,24098,24290,24004,24164,23980,24000,24162,24120,24220,24224,24392,24390,24188,24094,24110,24124,24130,24148];let ready=false;materials().then(sources=>Promise.all([image,bg,digits,...frames].map((im,i)=>{im.src=sources[i];return im.decode()}))).then(async()=>{await Promise.race([prepareCoast(),new Promise(resolve=>setTimeout(resolve,1500))]);ready=true;$("finish").disabled=$("upload").disabled=$("play").disabled=$("seek").disabled=false;boot()}).catch(offline);
 $('upload').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';const img=new Image(),u=URL.createObjectURL(file);try{img.src=u;await img.decode();const k=Math.max(216/img.width,248/img.height);crop({img,x:0,y:0,w:img.width*k,h:img.height*k,zoom:1})}catch{modal('사진을 열 수 없어요','<p>JPG, PNG 또는 WebP 사진을 선택해 주세요.</p>')}finally{URL.revokeObjectURL(u)}};
 $('edit').onclick=e=>{e.preventDefault();crop({...pose})};
@@ -436,25 +437,34 @@ $('apply').onclick=()=>apply(p);$('remove').onclick=()=>apply(null)
 }
 function download(href,name){let a=document.createElement('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove()}
 function result(){
-modal('새해 인사가 완성됐어요!','<img id="still" alt="완성된 카드"><button class="kakao" id="sendLink">카톡으로 인사 링크 보내기</button><p class="hint">보낸 링크는 7일 동안 열어볼 수 있어요.</p>');
+modal('새해 인사가 완성됐어요!','<img id="still" alt="완성된 카드"><button class="kakao" id="sendLink">카톡으로 인사 링크 보내기</button><button id="copyLink">링크 복사하기</button><p class="hint">보낸 링크는 7일 동안 열어볼 수 있어요.</p><button class="plain tipSmall" id="support" hidden>☕ 개발자 커피 사주기</button>');
 draw(8,tctx);$('still').src=tall.toDataURL();$('still').classList.add('tall');
-$('sendLink').onclick=e=>sendLink(e.currentTarget);
+$('sendLink').onclick=e=>sendLink(e.currentTarget);$('copyLink').onclick=e=>copyLink(e.currentTarget);
+$('support').hidden=!supportURL;$('support').onclick=()=>{$('coffee').click();$('noThanks').textContent='돌아가기';$('noThanks').onclick=result};
 }
-// 한 번 누르면 링크 발급 → 바로 공유 창(카카오톡 선택). 발급이 오래 걸려 공유 창이 막히면 한 번 더 누르게 안내
-async function sendLink(btn){
- if(local){note.textContent='미리보기용 파일에서는 공유 링크를 발급하지 않아요.';return}
- const label='카톡으로 인사 링크 보내기';
+// 링크 발급(한 번 만든 링크는 재사용)
+async function ensureLink(btn,label){
+ if(local){note.textContent='미리보기용 파일에서는 공유 링크를 발급하지 않아요.';return false}
  try{const data=payload();if(data!==lastPayload||!lastLink){
  btn.disabled=true;btn.textContent='링크를 만드는 중…';
  const r=await fetch('/api/greeting',{method:'POST',headers:{'Content-Type':'application/json'},body:data});if(!r.ok)throw Error();
  const {id}=await r.json();if(!/^[0-9a-f]{32}$/.test(id))throw Error();
  lastLink='https://ieum-log.shop/2027/?card='+id;lastPayload=data}
- }catch{btn.disabled=false;btn.textContent=label;note.textContent='링크를 만들지 못했어요. 잠시 후 다시 눌러 주세요.';return}
- btn.disabled=false;btn.textContent=label;note.textContent='';
+ }catch{btn.disabled=false;btn.textContent=label;note.textContent='링크를 만들지 못했어요. 잠시 후 다시 눌러 주세요.';return false}
+ btn.disabled=false;btn.textContent=label;note.textContent='';return true
+}
+// 한 번 누르면 링크 발급 → 바로 공유 창(카카오톡 선택). 발급이 오래 걸려 공유 창이 막히면 한 번 더 누르게 안내
+async function sendLink(btn){
+ const label='카톡으로 인사 링크 보내기';if(!await ensureLink(btn,label))return;
  if(navigator.share){try{await navigator.share({text:'새해 인사가 도착했어요! 🐑',url:lastLink});return}catch(e){
  if(e.name==='AbortError')return;
  if(e.name==='NotAllowedError'){btn.textContent='눌러서 카톡으로 보내기';note.textContent='링크가 준비됐어요. 버튼을 한 번 더 눌러 주세요.';return}}}
- try{await navigator.clipboard.writeText(lastLink);note.textContent='링크를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.'}catch{note.textContent=lastLink}
+ copyLink($('copyLink'))
+}
+async function copyLink(btn){
+ const label='링크 복사하기';if(!await ensureLink(btn,label))return;
+ try{await navigator.clipboard.writeText(lastLink);btn.textContent='✓ 복사됐어요';note.textContent='카톡 대화방에 붙여 넣어 주세요.';setTimeout(()=>{if(btn.isConnected)btn.textContent=label},2500)}
+ catch{note.textContent='아래 링크를 길게 눌러 복사해 주세요: '+lastLink;btn.textContent='한 번 더 눌러 복사하기'}
 }
 $('finish').onclick=()=>{made();stop();clip=null;draw(t=8);result()};
 box.oncancel=e=>{if(recording)e.preventDefault()};
