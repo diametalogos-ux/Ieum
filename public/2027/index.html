@@ -20,8 +20,11 @@ main{display:grid;grid-template-columns:1.77fr 1fr;align-items:center;gap:4%;pad
 #recSlot canvas{display:block;height:min(42svh,380px);width:auto;aspect-ratio:9/16;margin:14px auto;border-radius:12px;background:#202920}
 #still.tall{max-height:46svh}
 #soundOn{display:none}
-.guest #soundOn{display:flex;position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;background:rgba(255,255,255,.94);color:#20563f;border:0;border-radius:40px;padding:12px 22px;font-size:16px;box-shadow:0 6px 22px rgba(0,0,0,.28);animation:appear .5s ease}
-.guest #soundOn.on{left:auto;right:14px;bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:none;width:44px;height:44px;min-height:0;padding:0;font-size:19px;background:rgba(0,0,0,.38);color:#fff}
+.guest #soundOn{display:flex;position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:6;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;font-size:19px;background:rgba(0,0,0,.38);color:#fff}
+#tapStart{display:none}
+.guest #tapStart:not([hidden]){display:flex;flex-direction:column;gap:10px;position:absolute;inset:0;z-index:5;width:100%;height:100%;border:0;border-radius:0;background:rgba(10,20,24,.42);color:#fff;font-size:19px;font-weight:800;letter-spacing:-.04em;animation:appear .4s ease}
+#tapStart b{display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.95);color:#20563f;font-size:30px;padding-left:5px;box-shadow:0 8px 26px rgba(0,0,0,.3)}
+#tapStart:hover{transform:none;filter:none}
 .guest #after:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(to top,rgba(0,0,0,.95) 25%,rgba(0,0,0,.6) 65%,transparent);color:#fff;padding:70px 20px calc(24px + env(safe-area-inset-bottom));margin:0;max-width:none;text-align:center;animation:appear .55s ease;pointer-events:auto}
 .guest #textout{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);margin-bottom:6px}
 .guest #from{color:rgba(255,255,255,.82)}
@@ -43,7 +46,7 @@ main{display:grid;grid-template-columns:1.77fr 1fr;align-items:center;gap:4%;pad
 <header><div class="logo"><svg viewBox="0 0 54 54" stroke="#243e31" stroke-width="2.3"><path d="M12 21Q-4 17 4 32L17 29M42 21Q58 17 50 32L37 29" fill="#f0be79"/><path d="M11 18C4 11 13 4 20 7Q27 -2 34 7C42 4 50 11 43 18C55 26 46 34 43 34Q44 44 35 43Q27 53 19 43Q10 44 11 34Q0 28 11 18Z" fill="white"/><ellipse cx="27" cy="28" rx="14" ry="12" fill="#ffdfb1"/><path d="M21 25v2m12-2v2m-9 5q3 4 6 0"/><path d="M15 42Q27 48 39 42" stroke="#d74f30" stroke-width="5"/></svg>복받으세양!</div><button class="coffee" id="coffee" hidden><svg viewBox="0 0 24 24"><path d="M3 9h14v5a7 7 0 01-14 0ZM17 10h2a3 3 0 010 6h-2M6 3v2m4-2v2m4-2v2"/></svg>커피 한 잔 보내기</button></header>
 <main><section><div class="kicker">NEW YEAR · 2027</div><h1>내 얼굴로 만드는 <em>새해 인사</em></h1><p>사진 한 장으로 귀여운 양이 되어 소중한 사람에게 인사를 건네세요.</p>
 <div id="salute" hidden><span>HAPPY NEW YEAR · 2027</span>새해 인사가 도착했어요!</div><div id="loading">양이 인사를 준비하고 있어요…</div><figure><canvas id="film" width="1280" height="720" aria-label="새해 영상 미리보기"></canvas>
-<button id="soundOn">🔊 소리 켜고 보기</button><div class="controls"><button id="play" aria-label="재생">▶</button><span id="stamp">0:00</span><input aria-label="재생 위치" type="range" min="0" max="8" step=".01" value="0" id="seek"><span>0:08</span><button id="snd" aria-label="소리 켜기">🔇</button><button aria-label="크게 보기" id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3H9m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></figure><div id="after" hidden><div id="textout"></div><div id="from"></div><button class="primary" id="makeMine">나도 만들어보기</button><button class="plain" id="replay">↻ 다시 보기</button></div></section>
+<button id="tapStart" hidden><b>▶</b>눌러서 새해 인사 보기</button><button id="soundOn" aria-label="소리 끄기">🔊</button><div class="controls"><button id="play" aria-label="재생">▶</button><span id="stamp">0:00</span><input aria-label="재생 위치" type="range" min="0" max="8" step=".01" value="0" id="seek"><span>0:08</span><button id="snd" aria-label="소리 끄기">🔊</button><button aria-label="크게 보기" id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3H9m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></figure><div id="after" hidden><div id="textout"></div><div id="from"></div><button class="primary" id="makeMine">나도 만들어보기</button><button class="plain" id="replay">↻ 다시 보기</button></div></section>
 <section class="panel">
 <label for="file"><b>1</b>얼굴 사진 <button id="edit" class="mini" hidden>위치 조정</button></label>
 <input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp"><button class="drop" id="upload"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 3 5-6 4 5"/></svg><span id="pick">내 사진 넣기</span></button>
@@ -56,7 +59,7 @@ main{display:grid;grid-template-columns:1.77fr 1fr;align-items:center;gap:4%;pad
 <dialog id="box"><div class="row"><h2 id="title"></h2><button id="closeBtn" aria-label="닫기">×</button></div><div id="body"></div><div id="status" role="status"></div></dialog>
 <script>const $=s=>document.getElementById(s),film=$('film'),ctx=film.getContext('2d'),tall=Object.assign(document.createElement('canvas'),{width:720,height:1280}),tctx=tall.getContext('2d'),image=new Image(),box=$('box'),body=$('body'),note=$('status'),greetings=['새해 복 많이 받으세요!','우리 가족, 올해도 건강하고 행복하자!','올해도 우리 자주 만나고 많이 웃자!','늘 함께해 주셔서 감사합니다. 새해에도 평안하세요.'];
 let supportURL='';const brand='복받으세양!',duration=8;
-let pose,clean=false,t=0,start=0,playing=false,recording=false,clip,url;
+let waiting=true,pose,clean=false,t=0,start=0,playing=false,recording=false,clip,url;
 // ---- 소리: Web Audio로 직접 연주하는 8초 BGM + 효과음 (장면 타이밍에 맞춤) ----
 let ac,out,bus,nbuf,sound=true,voices=[];
 const hz=m=>440*2**((m-69)/12);
@@ -67,7 +70,9 @@ function unlock(){
  if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{return null}
  out.gain.value=sound?1:0;icons();return ac
 }
-function icons(){const on=!!ac&&sound;$('snd').textContent=on?'🔊':'🔇';$('snd').ariaLabel=on?'소리 끄기':'소리 켜기';const g=$('soundOn');if(g.classList.contains('on'))g.textContent=on?'🔊':'🔇'}
+function icons(){for(const b of [$('snd'),$('soundOn')]){b.textContent=sound?'🔊':'🔇';b.ariaLabel=sound?'소리 끄기':'소리 켜기'}}
+function toggleSound(){sound=!sound;if(sound){unlock();if(playing&&!bus)music(t)}else if(out)out.gain.value=0;icons()}
+addEventListener('pointerdown',e=>{if(sound&&e.isTrusted&&!recording){unlock();if(playing&&!bus)music(t)}},true);
 function hush(){voices.forEach(v=>{try{v.stop()}catch{}});voices=[];if(bus){try{bus.disconnect()}catch{}bus=null}}
 function music(from,rec){
  hush();if(!ac)return;
@@ -242,7 +247,7 @@ function printGreeting(c,s,msg,name){
  }
  c.restore()
 }
-function draw(s,c=ctx){if(!ready)return;scene(s,c);const msg=$('msg').value.trim().replace(/\s+/g,' ')||greetings[0],name=$('who').value.trim();
+function draw(s,c=ctx){if(!ready||waiting)return;scene(s,c);const msg=$('msg').value.trim().replace(/\s+/g,' ')||greetings[0],name=$('who').value.trim();
 printGreeting(c,s,msg,name);
 if(!clean){c.save();c.font='bold 20px sans-serif';c.fillStyle='#ffffffd9';c.shadowColor='#333';c.shadowBlur=4;c.textAlign='right';c.fillText(brand,c.canvas.width-28,c.canvas.height-26);c.restore()}
 if(c===ctx){$('seek').value=s;$('stamp').textContent='0:0'+Math.floor(s)}
@@ -251,8 +256,10 @@ function stop(){playing=false;hush();$('play').textContent='▶';$('play').ariaL
 let lastFrame=0;
 function frame(){if(!playing)return;const now=performance.now();if(lastFrame&&now-lastFrame>250){start+=now-lastFrame-17;music((now-start)/1000)}lastFrame=now;t=Math.min(8,(now-start)/1000);draw(t);if(t>=8){stop();ending()}else requestAnimationFrame(frame)}
 $('play').onclick=film.onclick=e=>{if(playing)return stop();if(e?.isTrusted)unlock();if(t>=8){t=0;seenEnd=false;clearTimeout(endJob);$('after').hidden=true}start=performance.now()-t*1000;lastFrame=0;playing=true;$('play').textContent='Ⅱ';$('play').ariaLabel='일시정지';music(t);frame()};
-$('snd').onclick=()=>{if(!ac||ac.state!=='running'){sound=true;unlock()}else{sound=!sound;out.gain.value=sound?1:0;icons()}if(sound&&playing&&!bus)music(t)};
-$('soundOn').onclick=()=>{const g=$('soundOn');if(!g.classList.contains('on')){g.classList.add('on');sound=true;unlock();watch();return}$('snd').click()};
+$('snd').onclick=$('soundOn').onclick=toggleSound;
+$('tapStart').onclick=()=>{$('tapStart').hidden=true;unlock();watch()};
+// 받는 사람 화면 시작: 소리가 바로 허용되면 그대로 재생, 막혀 있으면 '눌러서 보기'로 첫 터치에 소리와 함께 시작
+function begin(){if(sound)unlock();if(!sound||ac?.state==='running')return watch();stop();t=0;draw(0);$('tapStart').hidden=false}
 $('seek').oninput=e=>{stop();draw(t=+e.target.value);if(t===8)ending()};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(film.parentElement.requestFullscreen)film.parentElement.requestFullscreen().catch(still);else still()};
 function still(){modal('미리보기','<img id="still" alt="새해 카드">');$('still').src=film.toDataURL()}
@@ -287,13 +294,13 @@ function endSheet(){
  $('oneMore').onclick=()=>{box.close();watch()};
  $('tipDev').onclick=()=>{if(!supportURL)return;$('coffee').click();$('noThanks').textContent='돌아가기';$('noThanks').onclick=endSheet};
 }
-function watch(){clearTimeout(endJob);seenEnd=false;stop();t=0;draw(0);$('after').hidden=true;if(document.hidden){hiddenPause=true;return}$('play').click()}
+function watch(){$('tapStart').hidden=true;clearTimeout(endJob);seenEnd=false;stop();t=0;draw(0);$('after').hidden=true;if(document.hidden){hiddenPause=true;return}$('play').click()}
 function maker(){if(isPreview){stop();guest=false;isPreview=false;showGuest(false);update();scrollTo(0,0);return}
  if(local){stop();guest=false;pose=null;clean=false;$('who').value='';$('msg').value=greetings[0];showGuest(false);update();scrollTo(0,0);return}
  location.assign('/2027/')}
 $('makeMine').onclick=maker;
 $('replay').onclick=watch;
-function previewGuest(){box.close();isPreview=true;guest=true;showGuest(true);$('makeMine').textContent='편집으로 돌아가기';scrollTo(0,0);watch()}
+function previewGuest(){box.close();isPreview=true;guest=true;showGuest(true);$('makeMine').textContent='편집으로 돌아가기';scrollTo(0,0);begin()}
 function payload(){
  let face='';
  if(pose){const m=document.createElement('canvas');m.width=256;m.height=288;const b=m.getContext('2d');b.fillStyle='#f4e2cf';b.fillRect(0,0,256,288);b.translate(128,144);b.scale(256/216,288/248);b.beginPath();b.ellipse(0,0,108,124,.16,0,Math.PI*2);b.clip();b.drawImage(pose.img,pose.x-pose.w/2,pose.y-pose.h/2,pose.w,pose.h);face=m.toDataURL('image/jpeg',.83)}
@@ -325,9 +332,9 @@ async function boot(){
  const v=await r.json();$('who').value=v.name;$('msg').value=v.msg;
  if(v.face){let img=new Image();img.src=v.face;await img.decode();pose={img,w:216,h:248,x:0,y:0,zoom:1}}}
  else{$('who').value='너의 사랑 다삐';$('msg').value='올해도 우리 자주 만나고 많이 웃자!'}
- $('loading').hidden=true;watch()
+ waiting=false;$('loading').hidden=true;begin()
  }catch{$('loading').textContent='인사를 불러오지 못했어요. 7일이 지났거나 주소가 잘못됐을 수 있어요.';document.querySelector('figure').hidden=true;$('after').hidden=false;$('replay').hidden=true;$('makeMine').onclick=()=>location.assign('/2027/')}
- }else{$('loading').hidden=true;update();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('play').click()}
+ }else{waiting=false;$('loading').hidden=true;update();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('play').click()}
 }
 showGuest(guest);
 
